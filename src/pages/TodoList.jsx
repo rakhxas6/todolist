@@ -8,28 +8,40 @@ const TodoList = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setTimeout(() => {
-      setTodos(getTodos());
+  const fetchTodos = async () => {
+    try {
+      const data = await getTodos();
+      setTodos(data);
+    } catch (error) {
+      alert("Failed to fetch todos");
+    } finally {
       setLoading(false);
-    }, 500);
-  }, []);
-
-  const deleteTodo = (id) => {
-    if (!window.confirm("Delete this todo?")) return;
-    const updated = todos.filter((t) => t.id !== id);
-    saveTodos(updated);
-    setTodos(updated);
+    }
   };
 
-  const toggleStatus = (id) => {
-    const updated = todos.map((t) =>
-      t.id === id
-        ? { ...t, status: t.status === "pending" ? "completed" : "pending" }
-        : t
-    );
-    saveTodos(updated);
-    setTodos(updated);
-  };
+  fetchTodos();
+}, []);
+
+
+  const deleteTodo = async (id) => {
+  if (!window.confirm("Delete this todo?")) return;
+
+  const updated = todos.filter((t) => t.id !== id);
+  await saveTodos(updated);
+  setTodos(updated);
+};
+
+const toggleStatus = async (id) => {
+  const updated = todos.map((t) =>
+    t.id === id
+      ? { ...t, status: t.status === "pending" ? "completed" : "pending" }
+      : t
+  );
+
+  await saveTodos(updated);
+  setTodos(updated);
+};
+
 
   if (loading) {
     return (

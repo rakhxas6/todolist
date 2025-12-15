@@ -8,12 +8,11 @@ const CreateTodo = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-      setTimeout(() => {
-        setLoading(false);
-      }, 500);
-    }, []);
-  
-if (loading) {
+    const timer = setTimeout(() => setLoading(false), 500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (loading) {
     return (
       <div className="h-screen flex items-center justify-center text-black">
         Loading...
@@ -21,11 +20,20 @@ if (loading) {
     );
   }
 
-  const handleCreate = (data) => {
-    const todos = getTodos();
-    todos.push({ id: Date.now().toString(), ...data });
-    saveTodos(todos);
-    navigate("/todos");
+  const handleCreate = async (data) => {
+    try {
+      const todos = await getTodos(); // ✅ await here
+
+      const updatedTodos = [
+        ...todos,
+        { id: Date.now().toString(), ...data },
+      ];
+
+      await saveTodos(updatedTodos); // ✅ await save
+      navigate("/todos");
+    } catch (error) {
+      alert("Failed to create todo");
+    }
   };
 
   return <TodoForm onSubmit={handleCreate} />;
